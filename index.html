@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>リーチ確率シミュレーター</title>
+
+<style>
+body{
+    font-family:sans-serif;
+    padding:20px;
+}
+h1{
+    text-align:center;
+}
+.slider-container{
+    margin:15px 0;
+}
+label{
+    display:block;
+    font-weight:bold;
+}
+input[type=range]{
+    width:100%;
+}
+#result{
+    font-size:28px;
+    text-align:center;
+    margin-top:30px;
+}
+button{
+    width:100%;
+    padding:15px;
+    font-size:18px;
+    margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>リーチ確率シミュレーター</h1>
+
+<div class="slider-container">
+<label>ロン和了率: <span id="ronVal">20</span>%</label>
+<input type="range" min="0" max="100" value="20" id="ron">
+</div>
+
+<div class="slider-container">
+<label>ツモ和了率: <span id="tsumoVal">20</span>%</label>
+<input type="range" min="0" max="100" value="20" id="tsumo">
+</div>
+
+<div class="slider-container">
+<label>放銃率: <span id="houjuuVal">20</span>%</label>
+<input type="range" min="0" max="100" value="20" id="houjuu">
+</div>
+
+<div class="slider-container">
+<label>ツモられ率: <span id="tsumorareVal">20</span>%</label>
+<input type="range" min="0" max="100" value="20" id="tsumorare">
+</div>
+
+<div class="slider-container">
+<label>流局率: <span id="ryuukyokuVal">20</span>% (自動)</label>
+</div>
+
+<button onclick="simulate()">リーチ！</button>
+
+<div id="result"></div>
+
+<script>
+const sliders = ["ron","tsumo","houjuu","tsumorare"];
+
+function updateValues(){
+    let total = 0;
+
+    sliders.forEach(id=>{
+        const val = parseInt(document.getElementById(id).value);
+        document.getElementById(id+"Val").innerText = val;
+        total += val;
+    });
+
+    let ryuukyoku = 100 - total;
+    if(ryuukyoku < 0){
+        ryuukyoku = 0;
+    }
+
+    document.getElementById("ryuukyokuVal").innerText = ryuukyoku;
+}
+
+sliders.forEach(id=>{
+    document.getElementById(id).addEventListener("input", updateValues);
+});
+
+updateValues();
+
+function simulate(){
+    let ron = parseInt(document.getElementById("ron").value);
+    let tsumo = parseInt(document.getElementById("tsumo").value);
+    let houjuu = parseInt(document.getElementById("houjuu").value);
+    let tsumorare = parseInt(document.getElementById("tsumorare").value);
+    let ryuukyoku = 100 - (ron+tsumo+houjuu+tsumorare);
+
+    const r = Math.random()*100;
+    let result="";
+
+    if(r < ron){
+        result="ロン和了！";
+    }else if(r < ron+tsumo){
+        result="ツモ和了！";
+    }else if(r < ron+tsumo+houjuu){
+        result="放銃…";
+    }else if(r < ron+tsumo+houjuu+tsumorare){
+        result="ツモられ…";
+    }else{
+        result="流局";
+    }
+
+    document.getElementById("result").innerText = result;
+}
+</script>
+
+</body>
+</html>
